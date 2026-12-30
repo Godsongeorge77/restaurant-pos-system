@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Restaurant POS & Order Management System</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen" class="login-screen">
+    <div class="login-card">
+      <div class="brand-badge">🍽️</div>
+      <h1>POS &amp; Order Management</h1>
+      <p class="subtitle">Gateway (ICT) Polytechnic Saapade — ND Computer Science Project</p>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" placeholder="e.g. admin, cashier, chef" required />
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="1234" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+      </form>
+      <div class="demo-roles">
+        <p class="demo-label">Quick Demo Access (password: <strong>1234</strong>)</p>
+        <div class="role-pills">
+          <button type="button" class="role-pill" data-user="admin">👑 Admin</button>
+          <button type="button" class="role-pill" data-user="cashier">💳 Cashier</button>
+          <button type="button" class="role-pill" data-user="chef">🍳 Kitchen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app" class="app hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <span class="logo-icon">🍽️</span>
+        <div>
+          <h2>RestoPOS</h2>
+          <small id="current-role-label">Administrator</small>
+        </div>
+      </div>
+      <nav class="nav-menu">
+        <button class="nav-item active" data-view="dashboard">📊 Dashboard</button>
+        <button class="nav-item" data-view="pos">🛒 POS / Order Entry</button>
+        <button class="nav-item" data-view="kitchen">🍳 Kitchen Queue <span id="kitchen-badge" class="badge">0</span></button>
+        <button class="nav-item admin-only" data-view="menu">📋 Menu Management</button>
+        <button class="nav-item admin-only" data-view="inventory">📦 Inventory</button>
+        <button class="nav-item admin-only" data-view="reports">📈 Reports</button>
+        <button class="nav-item admin-only" data-view="staff">👥 Staff Users</button>
+      </nav>
+      <div class="sidebar-footer">
+        <button id="reset-demo-btn" class="btn btn-outline-light btn-sm btn-block">↺ Reset Demo Data</button>
+        <button id="logout-btn" class="btn btn-danger-soft btn-sm btn-block">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <h2 id="page-title">Dashboard</h2>
+        <div class="topbar-right">
+          <span id="live-clock" class="clock"></span>
+          <span id="user-greeting" class="user-chip">Admin</span>
+        </div>
+      </header>
+
+      <!-- DASHBOARD VIEW -->
+      <section id="view-dashboard" class="view active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Today's Sales</span>
+            <h3 id="kpi-sales">₦0.00</h3>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Total Orders</span>
+            <h3 id="kpi-orders">0</h3>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Active Kitchen Queue</span>
+            <h3 id="kpi-kitchen">0</h3>
+          </div>
+          <div class="kpi-card alert-card">
+            <span class="kpi-label">Low Stock Alerts</span>
+            <h3 id="kpi-lowstock">0</h3>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Recent Orders</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Order #</th><th>Customer</th><th>Type</th><th>Total</th><th>Status</th><th>Time</th></tr>
+              </thead>
+              <tbody id="recent-orders-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- POS VIEW -->
+      <section id="view-pos" class="view">
+        <div class="pos-layout">
+          <div class="pos-menu-panel">
+            <div class="pos-toolbar">
+              <input type="text" id="pos-search" placeholder="Search menu items..." />
+              <div id="pos-categories" class="cat-tabs"></div>
+            </div>
+            <div id="pos-menu-grid" class="menu-grid"></div>
+          </div>
+          <div class="pos-cart-panel">
+            <h3>Current Order</h3>
+            <div class="cart-meta">
+              <input type="text" id="cart-customer" placeholder="Customer Name (optional)" />
+              <div class="row-2">
+                <select id="cart-type">
+                  <option value="Dine-in">Dine-in</option>
+                  <option value="Takeaway">Takeaway</option>
+                  <option value="Delivery">Delivery</option>
+                </select>
+                <input type="text" id="cart-table" placeholder="Table #" />
+              </div>
+            </div>
+            <div id="cart-items" class="cart-items"></div>
+            <div class="cart-totals">
+              <div class="tot-row"><span>Subtotal</span><span id="cart-subtotal">₦0.00</span></div>
+              <div class="tot-row">
+                <span>Discount (₦)</span>
+                <input type="number" id="cart-discount" value="0" min="0" />
+              </div>
+              <div class="tot-row grand"><span>Total</span><span id="cart-total">₦0.00</span></div>
+            </div>
+            <div class="cart-actions">
+              <button id="clear-cart-btn" class="btn btn-outline">Clear</button>
+              <button id="checkout-btn" class="btn btn-primary">Pay &amp; Submit</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- KITCHEN VIEW -->
+      <section id="view-kitchen" class="view">
+        <div id="kitchen-grid" class="kitchen-grid"></div>
+      </section>
+
+      <!-- MENU MANAGEMENT VIEW -->
+      <section id="view-menu" class="view">
+        <div class="section-header">
+          <h3>Menu Items</h3>
+          <button id="open-menu-modal-btn" class="btn btn-primary">+ Add Menu Item</button>
+        </div>
+        <div class="card table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Food Name</th><th>Category</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="menu-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- INVENTORY VIEW -->
+      <section id="view-inventory" class="view">
+        <div class="section-header">
+          <h3>Inventory Stock</h3>
+          <button id="open-inv-modal-btn" class="btn btn-primary">+ Add Ingredient</button>
+        </div>
+        <div class="card table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Item</th><th>Quantity</th><th>Reorder Level</th><th>Supplier</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="inventory-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- REPORTS VIEW -->
+      <section id="view-reports" class="view">
+        <div class="section-header">
+          <h3>Sales &amp; Order Reports</h3>
+          <div class="btn-group">
+            <button id="export-csv-btn" class="btn btn-outline">Export CSV</button>
+            <button onclick="window.print()" class="btn btn-primary">Print Report</button>
+          </div>
+        </div>
+        <div class="card table-wrap">
+          <table>
+            <thead><tr><th>Order #</th><th>Customer</th><th>Type</th><th>Payment</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody id="reports-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- STAFF VIEW -->
+      <section id="view-staff" class="view">
+        <div class="section-header">
+          <h3>Staff Accounts</h3>
+        </div>
+        <div class="card table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Full Name</th><th>Username</th><th>Role</th><th>Email</th></tr></thead>
+            <tbody id="staff-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- PAYMENT MODAL -->
+  <div id="payment-modal" class="modal hidden">
+    <div class="modal-card">
+      <h3>Billing &amp; Payment</h3>
+      <p>Total Due: <strong id="pay-due">₦0.00</strong></p>
+      <div class="form-group">
+        <label>Payment Method</label>
+        <select id="pay-method">
+          <option value="Cash">Cash</option>
+          <option value="Card">Card</option>
+          <option value="Transfer">Bank Transfer</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Amount Paid (₦)</label>
+        <input type="number" id="pay-amount" min="0" />
+      </div>
+      <p>Balance / Change: <strong id="pay-balance">₦0.00</strong></p>
+      <div class="modal-actions">
+        <button id="close-pay-modal" class="btn btn-outline">Cancel</button>
+        <button id="confirm-pay-btn" class="btn btn-primary">Complete Payment</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECEIPT MODAL -->
+  <div id="receipt-modal" class="modal hidden">
+    <div class="modal-card receipt-card">
+      <div id="receipt-content"></div>
+      <div class="modal-actions no-print">
+        <button id="close-receipt-modal" class="btn btn-outline">Close</button>
+        <button onclick="window.print()" class="btn btn-primary">Print Receipt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD MENU ITEM MODAL -->
+  <div id="menu-modal" class="modal hidden">
+    <div class="modal-card">
+      <h3>Add Menu Item</h3>
+      <form id="menu-form">
+        <div class="form-group"><label>Food Name</label><input id="m-name" required /></div>
+        <div class="form-group"><label>Category</label>
+          <select id="m-cat">
+            <option>Rice Dishes</option><option>Swallow &amp; Soup</option><option>Grills</option><option>Drinks</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Price (₦)</label><input id="m-price" type="number" min="100" required /></div>
+        <div class="modal-actions">
+          <button type="button" id="close-menu-modal" class="btn btn-outline">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD INVENTORY MODAL -->
+  <div id="inv-modal" class="modal hidden">
+    <div class="modal-card">
+      <h3>Add Inventory Item</h3>
+      <form id="inv-form">
+        <div class="form-group"><label>Ingredient Name</label><input id="i-name" required /></div>
+        <div class="form-group"><label>Quantity</label><input id="i-qty" type="number" min="1" required /></div>
+        <div class="form-group"><label>Unit</label><input id="i-unit" placeholder="kg, pcs, bottles" required /></div>
+        <div class="form-group"><label>Reorder Level</label><input id="i-reorder" type="number" min="1" value="10" required /></div>
+        <div class="form-group"><label>Supplier</label><input id="i-supplier" required /></div>
+        <div class="modal-actions">
+          <button type="button" id="close-inv-modal" class="btn btn-outline">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Stock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="script.js"></script>
+</body>
+</html>
